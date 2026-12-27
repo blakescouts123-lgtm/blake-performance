@@ -1,55 +1,19 @@
-# Blake Performance — iPhone Home Screen App (v1)
+# Optional AI coach backend (advanced setup)
 
-This is a **working offline-first starter app**, built without frameworks so you can publish it without installing developer software.
+The static GitHub Pages app cannot securely call an AI provider directly. This folder provides an **optional** Cloudflare Worker you deploy separately; the AI feature in the app remains disabled until then. ChatGPT subscription benefits do not automatically include API usage. API usage may incur separate charges.
 
-## Included
+## Install (Cloudflare dashboard)
 
-- Defaults: **7:00 am start / 3:30 pm finish** for 8 hours of work + a 30-minute unpaid break.
-- Default wake-up: **5:30 am**, commute: **20 minutes** plus 10-minute travel buffer.
-- Physical, mental, and emotional daily wins.
-- Daily sleep, energy, soreness, weight, water, and reflections.
-- Base/preseason gym + running plan, plus an alternative AFL match-week plan.
-- Session and exercise checklists (not a replacement for your Hevy weight/reps log).
-- Seven-day progress overview.
-- Offline-capable Home Screen installation and local JSON export/import.
+1. Register/log in to Cloudflare → Workers & Pages → Create a Worker.
+2. In the Worker editor, replace the default code with `worker.js` and deploy.
+3. Under Worker Settings → Variables and Secrets, set **encrypted secrets**:
+   - `OPENAI_API_KEY` = your own OpenAI API key (server only).
+   - `APP_ACCESS_TOKEN` = a long, random personal passcode distinct from your OpenAI key.
+4. Set non-secret configuration variables:
+   - `ALLOWED_ORIGIN` = `https://blakescouts123-lgtm.github.io` (origin only, no `/blake-performance/` path; change if your GitHub domain differs).
+   - `OPENAI_MODEL` = a text-generation model available to your API account (e.g. `gpt-5-mini`).
+5. Apply Cloudflare rate limiting / bot protection, use an unguessable strong access token and monitor usage/costs.
+6. In Blake Performance → Settings, paste the **Worker URL** into *Your private Worker URL* and the **APP_ACCESS_TOKEN** into *App access token* (never paste `OPENAI_API_KEY` into the app).
+7. Go to Coach, type your question, opt in to sharing the displayed context, and tap **Ask AI coach**.
 
-## Publish it (easiest route: GitHub Pages)
-
-1. Sign into https://github.com and create a new repository, e.g. `blake-performance`.
-2. For GitHub Free Pages, the repository must be **public**. Do **not** upload credentials, private health data, or real backup files.
-3. Upload the **contents** of this folder to the repository root, including the `assets` folder, `.nojekyll`, and the `.webmanifest` file. If the file uploader hides `.nojekyll`, that's okay initially, since this site has no Jekyll-sensitive filenames.
-4. In the repository, open **Settings → Pages**. For **Build and deployment**, select **Deploy from a branch**; choose **main**, **/(root)**, and **Save**.
-5. Once the site is published, open the Pages URL on your iPhone in Safari.
-6. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
-7. The app stores data locally on that device. Use **Settings → Export JSON backup** regularly.
-
-## Local desktop preview
-
-From this folder, run:
-
-```sh
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000` in a browser. For installation on iPhone, use a published HTTPS site.
-
-## Not included yet
-
-- Automatic Garmin, Strava, or Hevy API syncing (the ChatGPT Hevy connection is separate).
-- Push notifications or a scheduled backend.
-- Accounts, cloud backups, secure remote access, a real-time AI coach.
-- User-authored changes to individual training exercise lists.
-
-## Development roadmap
-
-1. Improve flexibility: editable workouts, upcoming football fixture dates, recurring goals.
-2. Move personal records to a secure backend (with user login and an explicit data-privacy policy), while retaining offline caching.
-3. Connect provider-authorised Hevy and Garmin/Strava APIs server-side; deduplicate imported activities.
-4. Add notification scheduler and iOS Home Screen Web Push subscriptions.
-5. Add a personalised AI coaching layer that distinguishes imported measurements from estimates.
-
-## Privacy notes
-
-The code makes no analytics or data upload requests. Data is stored in `localStorage` on the current device only, which is not a secure database. Other people using an unlocked device/browser profile might be able to access it. Avoid entering confidential medical information. Clearing browser data can delete records.
-
-Exercise numbers displayed in the app are a historical **snapshot**, not a direct live Hevy integration. Training is a flexible starting template and should be adapted to injury symptoms and football sessions.
+**Privacy**: The Worker sends only the question and explicitly displayed context snapshot to the configured OpenAI API account. This is not an automatic integration with Garmin, Hevy or your ChatGPT chat. `store:false` is specified for the Responses API, although API handling remains subject to your provider's policies. The app still stores the local token in browser storage; using a shared device is not recommended. Don't commit secrets to GitHub. Security of the deployed backend is your responsibility.
